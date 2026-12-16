@@ -1,6 +1,12 @@
 # Sistem Klasifikasi Citra Histopatologi Kanker Paru-Paru dan Usus Besar Berbasis Web Menggunakan Model ResNet50 dan MobileNetV2
 
-Aplikasi web interaktif berbasis **Streamlit** dan **TensorFlow/Keras** untuk mengklasifikasikan citra histopatologi jaringan paru-paru (*lung*) dan usus besar (*colon*) ke dalam 5 kelas menggunakan arsitektur Deep Learning **ResNet50** dan **MobileNetV2**.
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-Keras-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)
+![ResNet50](https://img.shields.io/badge/Model-ResNet50-0EA5E9?style=for-the-badge)
+![MobileNetV2](https://img.shields.io/badge/Model-MobileNetV2-10B981?style=for-the-badge)
+![Dataset](https://img.shields.io/badge/Dataset-LC25000%20(25k%20Images)-8B5CF6?style=for-the-badge)
+
+Aplikasi web untuk mengklasifikasikan citra histopatologi jaringan paru-paru (*lung*) dan usus besar (*colon*) ke dalam 5 kelas menggunakan arsitektur Deep Learning **ResNet50** dan **MobileNetV2**.
 
 ---
 
@@ -16,6 +22,10 @@ Aplikasi web interaktif berbasis **Streamlit** dan **TensorFlow/Keras** untuk me
 ## Dataset
 
 Proyek ini menggunakan dataset citra histopatologi **LC25000** (*Lung and Colon Cancer Histopathological Images*) yang terdiri dari **25.000 citra** berukuran `768 × 768` piksel (RGB JPEG) dan terbagi merata ke dalam 5 kelas (masing-masing 5.000 citra):
+
+<p align="center">
+  <img src="assets/dataset_samples.png" alt="Sampel Citra Dataset Histopatologi LC25000" width="100%" />
+</p>
 
 | Kode Kelas | Nama Diagnosis | Organ | Status | Jumlah Citra |
 | :--- | :--- | :--- | :--- | :---: |
@@ -33,6 +43,8 @@ Proyek ini menggunakan dataset citra histopatologi **LC25000** (*Lung and Colon 
 
 ```text
 klasifikasi_citra_hispatologi/
+├── assets/
+│   └── dataset_samples.png      # Pratinjau sampel 5 kelas dataset LC25000
 ├── data/                        # Dataset LC25000 (diabaikan oleh .gitignore)
 │   ├── colon_aca/
 │   ├── colon_n/
@@ -40,10 +52,8 @@ klasifikasi_citra_hispatologi/
 │   ├── lung_n/
 │   └── lung_scc/
 ├── models/                      # Opsional: simpan bobot model terlatih (.keras / .h5)
-│   ├── resnet50_histopatologi.keras
-│   └── mobilenetv2_histopatologi.keras
 ├── src/
-│   └── app.py                   # Aplikasi web Streamlit
+│   └── app.py                   # Entry point aplikasi web (siap diimplementasikan)
 ├── .gitignore                   # Pengecualian dataset, cache Python, dan file sementara
 └── README.md                    # Dokumentasi proyek
 ```
