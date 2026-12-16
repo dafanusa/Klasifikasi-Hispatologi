@@ -1,0 +1,44 @@
+# Dataset (LC25000 & arsip dataset agar tidak ter-push ke repository)
+data/
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+lung_colon_image_set/
+lung_colon_image_set.zip
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Environment variables & secrets
+.env
+.env.*
+
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs & temporary files
+*.log
+tmp/
+temp/
