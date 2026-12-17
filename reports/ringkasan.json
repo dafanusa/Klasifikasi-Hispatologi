@@ -1,0 +1,61 @@
+{
+  "dataset": "LC25000",
+  "n_images": 23720,
+  "classes": [
+    "colon_aca",
+    "colon_n",
+    "lung_aca",
+    "lung_n",
+    "lung_scc"
+  ],
+  "best_hparams": {
+    "lr": 0.001,
+    "dropout": 0.3
+  },
+  "split": {
+    "train": 16604,
+    "val": 3558,
+    "test": 3558
+  },
+  "results": [
+    {
+      "Model": "ResNet50",
+      "Accuracy": 0.9991568296795953,
+      "Precision (macro)": 0.9991553146323673,
+      "Recall (macro)": 0.9991560970682466,
+      "F1 (macro)": 0.9991555101036853,
+      "F1 (weighted)": 0.9991568299548662,
+      "AUC (OvR)": 0.9999957415973533,
+      "Parameter": 23597957,
+      "Ukuran model (MB)": 210.8,
+      "Inferensi (ms/gambar)": 6.48,
+      "Waktu training (menit)": 17.1
+    },
+    {
+      "Model": "MobileNetV2",
+      "Accuracy": 0.9907251264755481,
+      "Precision (macro)": 0.9909257815155792,
+      "Recall (macro)": 0.990699006950884,
+      "F1 (macro)": 0.9907039007229776,
+      "F1 (weighted)": 0.9907372146012299,
+      "AUC (OvR)": 0.9998994666766368,
+      "Parameter": 2264389,
+      "Ukuran model (MB)": 21.9,
+      "Inferensi (ms/gambar)": 4.83,
+      "Waktu training (menit)": 7.4
+    },
+    {
+      "Model": "Ensemble (soft voting)",
+      "Accuracy": 0.9994378864530635,
+      "Precision (macro)": 0.9994366197183098,
+      "Recall (macro)": 0.9994358251057829,
+      "F1 (macro)": 0.9994354266771852,
+      "F1 (weighted)": 0.9994378858931583,
+      "AUC (OvR)": 0.9999998018693559,
+      "Parameter": 25862346,
+      "Ukuran model (MB)": 232.7,
+      "Inferensi (ms/gambar)": 11.31,
+      "Waktu training (menit)": 24.5
+    }
+  ]
+}

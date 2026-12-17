@@ -1,0 +1,7 @@
+1. Pada test set (3,558 gambar), ResNet50 mencapai accuracy 0.9992 / F1-macro 0.9992, sedangkan MobileNetV2 mencapai accuracy 0.9907 / F1-macro 0.9907. Model terbaik berdasarkan F1-macro: ResNet50.
+2. Selisih accuracy kedua model hanya 0.84 poin persentase.
+3. MobileNetV2 berukuran 21.9 MB vs ResNet50 210.8 MB (rasio 9.6x), dan inferensinya 4.83 ms/gambar vs 6.48 ms/gambar.
+4. Ensemble soft-voting mencapai accuracy 0.9994 dan F1-macro 0.9994 (lebih baik dari model tunggal terbaik), dengan biaya ukuran dan waktu inferensi dua kali lipat.
+5. Hyperparameter: learning rate 0.001, dropout 0.3 (nilai default, tanpa tuning).
+6. Akurasi sangat tinggi perlu dibaca hati-hati: LC25000 adalah hasil augmentasi 1.250 gambar asli, sehingga varian dari gambar yang sama dapat tersebar di train/val/test (leakage tersirat). Hasil ini belum tentu mencerminkan kinerja pada citra dari pasien/laboratorium baru.
+7. Aplikasi ini bersifat edukasi/pendukung, bukan alat diagnosis klinis.

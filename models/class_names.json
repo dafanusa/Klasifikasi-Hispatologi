@@ -1,0 +1,17 @@
+{
+  "classes": [
+    "colon_aca",
+    "colon_n",
+    "lung_aca",
+    "lung_n",
+    "lung_scc"
+  ],
+  "class_names_id": {
+    "colon_aca": "Usus besar - Adenokarsinoma",
+    "colon_n": "Usus besar - Jaringan jinak (normal)",
+    "lung_aca": "Paru-paru - Adenokarsinoma",
+    "lung_n": "Paru-paru - Jaringan jinak (normal)",
+    "lung_scc": "Paru-paru - Karsinoma sel skuamosa"
+  },
+  "img_size": 224
+}

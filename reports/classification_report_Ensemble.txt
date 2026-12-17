@@ -1,0 +1,11 @@
+              precision    recall  f1-score   support
+
+   colon_aca     1.0000    1.0000    1.0000       713
+     colon_n     1.0000    1.0000    1.0000       716
+    lung_aca     1.0000    0.9972    0.9986       709
+      lung_n     1.0000    1.0000    1.0000       712
+    lung_scc     0.9972    1.0000    0.9986       708
+
+    accuracy                         0.9994      3558
+   macro avg     0.9994    0.9994    0.9994      3558
+weighted avg     0.9994    0.9994    0.9994      3558
