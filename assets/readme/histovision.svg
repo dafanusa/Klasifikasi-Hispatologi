@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="356" viewBox="0 0 1200 356" role="img" aria-labelledby="title description">
+  <title id="title">HistoVision AI</title>
+  <desc id="description">Klasifikasi citra histopatologi paru-paru dan usus besar. Dari 23.720 citra unik, 3.558 digunakan untuk pengujian lima kelas. Akurasi ensemble pada data uji sebesar 99,94%.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".45">
+      <stop stop-color="#0d1c34"/><stop offset=".6" stop-color="#102e41"/><stop offset="1" stop-color="#202048"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#18b8ac" stop-opacity=".32"/><stop offset="1" stop-color="#18b8ac" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rungs" x2="0" y2="1">
+      <stop stop-color="#72f7df"/><stop offset="1" stop-color="#bfa9ff"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.5" fill="#89cfdc" opacity=".27"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="356" rx="25"/></clipPath>
+    <path id="wave" d="M-320 0 q80 -107 160 0 t160 0 t160 0 t160 0"/>
+    <path id="steps" d="M16 -19V19 M32 -34V34 M48 -45V45 M64 -51V51 M80 -53.5V53.5 M96 -51V51 M112 -45V45 M128 -34V34 M144 -19V19"/>
+  </defs>
+  <g clip-path="url(#frame)" font-family="Segoe UI, Arial, sans-serif">
+    <rect width="1200" height="356" fill="url(#bg)"/>
+    <ellipse cx="936" cy="93" rx="338" ry="302" fill="url(#light)"/>
+    <rect x="710" width="490" height="244" fill="url(#grid)"/>
+    <g transform="translate(955 119)" fill="none">
+      <g stroke="#5eead4">
+        <circle r="181" opacity=".2"/>
+        <circle r="155" opacity=".35" stroke-dasharray="2 9" stroke-width="5"/>
+        <circle r="130" opacity=".28"/>
+        <circle cx="-181" r="5" fill="#5eead4"/>
+        <circle cx="130" r="4" fill="#5eead4"/>
+      </g>
+      <g transform="rotate(-32)" stroke-linecap="round">
+        <g stroke="url(#rungs)" stroke-width="2.5" opacity=".65">
+          <use xlink:href="#steps" x="-320"/><use xlink:href="#steps" x="-160"/>
+          <use xlink:href="#steps"/><use xlink:href="#steps" x="160"/>
+        </g>
+        <g stroke="#5eead4">
+          <use xlink:href="#wave" stroke-width="15" opacity=".12"/>
+          <use xlink:href="#wave" stroke-width="3"/>
+          <use xlink:href="#wave" stroke-width="9" stroke-dasharray=".1 16"/>
+        </g>
+        <g transform="scale(1 -1)" stroke="#bcadff">
+          <use xlink:href="#wave" stroke-width="15" opacity=".13"/>
+          <use xlink:href="#wave" stroke-width="3"/>
+          <use xlink:href="#wave" stroke-width="9" stroke-dasharray=".1 16"/>
+        </g>
+      </g>
+      <path d="M-91 -59V-79H-71 M71 -79H91V-59 M91 59V79H71 M-71 79H-91V59" stroke="#e4fffb" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <path d="M54 50H94" stroke="#5eead4" stroke-width="5" stroke-linecap="round"/>
+    <text x="110" y="56" fill="#8af0df" font-size="17" font-weight="700" letter-spacing="3">UAP MACHINE LEARNING  ·  UMM</text>
+    <text x="48" y="149" font-size="84" letter-spacing="-4" font-weight="700" fill="white">HistoVision <tspan fill="#5eead4">AI</tspan></text>
+    <text x="54" y="202" fill="#d5e7ee" font-size="26">Klasifikasi citra histopatologi paru-paru dan usus besar</text>
+    <rect y="244" width="1200" height="112" fill="#0c172d"/>
+    <path d="M0 244H1200 M298 267V333 M600 267V333 M898 267V333" stroke="#304460"/>
+    <g font-size="35" font-weight="700" fill="#f6fbff" text-anchor="middle">
+      <text x="150" y="296">23.720</text><text x="450" y="296">5</text>
+      <text x="750" y="296">3.558</text><text x="1050" y="296" fill="#5eead4">99,94%</text>
+    </g>
+    <g font-size="19" fill="#b9cce2" text-anchor="middle">
+      <text x="150" y="326">Citra unik</text><text x="450" y="326">Kelas jaringan</text>
+      <text x="750" y="326">Citra uji</text><text x="1050" y="326">Akurasi ensemble</text>
+    </g>
+  </g>
+</svg>
