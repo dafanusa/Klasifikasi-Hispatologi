@@ -33,7 +33,7 @@
             <div><h3>Navigasi</h3><div class="grid grid-cols-2 gap-2">
                 @foreach($menu as $link)<a href="{{ route($link) }}">{{ ucfirst($link) }}</a>@endforeach
             </div></div>
-            <div><h3>UAP Machine Learning</h3><p>Praktikum Machine Learning<br>Laboratorium Informatika UMM</p></div>
+            <div><h3>Pengembang Proyek</h3><p>UAP Praktikum Machine Learning<br>Rizqullah Atsir Dafa Childyasa Nusa</p></div>
         </div>
         <div class="mt-10 flex flex-wrap justify-between gap-4 border-t border-white/15 pt-6 text-xs leading-relaxed">
             <span>© {{ date('Y') }} HistoVision AI</span>

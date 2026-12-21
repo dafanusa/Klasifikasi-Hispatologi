@@ -42,7 +42,7 @@
             </section>
             <section class="card panel prose-card">
                 <h3>Proyek dan pengembang</h3>
-                <p>UAP Praktikum Machine Learning<br>Laboratorium Informatika UMM</p>
+                <p>UAP Praktikum Machine Learning<br>Rizqullah Atsir Dafa Childyasa Nusa</p>
                 @if(config('app.developer'))
                     <p>Pengembang<br><strong>{{ config('app.developer') }}</strong></p>
                 @endif
