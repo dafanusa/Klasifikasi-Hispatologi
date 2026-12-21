@@ -32,7 +32,13 @@
             </section>
             <section class="card panel prose-card">
                 <h3>Teknologi</h3>
-                <p>Laravel dan Blade menyajikan antarmuka dengan Tailwind CSS, JavaScript, Lucide, dan Chart.js. FastAPI menghubungkan aplikasi dengan model TensorFlow/Keras di Python.</p>
+                <p>Laravel dan Blade menyajikan antarmuka dengan Tailwind CSS, JavaScript, Lucide, dan Chart.js.
+                    @if(config('inference.driver') === 'server')
+                        FastAPI menghubungkan aplikasi dengan model TensorFlow/Keras di Python.
+                    @else
+                        TensorFlow.js menjalankan model dan menghitung Grad-CAM di browser.
+                    @endif
+                </p>
             </section>
             <section class="card panel prose-card">
                 <h3>Proyek dan pengembang</h3>

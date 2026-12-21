@@ -1,7 +1,9 @@
-"""Local, in-memory inference using the evaluation pipeline from notebook §4.4."""
+"""In-memory inference using the evaluation pipeline from notebook §4.4."""
 import base64
 import json
 import logging
+import os
+import secrets
 import zipfile
 from contextlib import asynccontextmanager
 from io import BytesIO
@@ -53,6 +55,10 @@ def load_model(path):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    app.state.api_key = os.getenv("INFERENCE_API_KEY", "")
+    hosted = os.getenv("REQUIRE_API_KEY") == "1" or os.getenv("SPACE_ID")
+    if hosted and len(app.state.api_key) < 32:
+        raise RuntimeError("Set the INFERENCE_API_KEY secret before starting the Space.")
     app.state.models = {}
     for name in LAST_CONV:
         try:
@@ -65,6 +71,8 @@ async def lifespan(app: FastAPI):
             app.state.models[name] = model
         except Exception:
             logging.exception("Gagal memuat %s", name)
+    if hosted and len(app.state.models) != len(LAST_CONV):
+        raise RuntimeError("Both .keras models must be available in the Space.")
     yield
     app.state.models.clear()
 
@@ -72,6 +80,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
 
 
+@app.get("/")
 @app.get("/health")
 def health():
     return {"models": list(app.state.models), "gradcam": True}
@@ -159,6 +168,10 @@ def classify(raw, mode):
 
 @app.post("/predict/{mode}")
 async def predict(mode: Literal["ResNet50", "MobileNetV2", "Ensemble"], request: Request):
+    if app.state.api_key and not secrets.compare_digest(
+        request.headers.get("x-inference-key", "").encode(), app.state.api_key.encode()
+    ):
+        raise HTTPException(401, "Akses ditolak.")
     # Raw body avoids another temporary multipart file on the inference server.
     data = bytearray()
     async for chunk in request.stream():

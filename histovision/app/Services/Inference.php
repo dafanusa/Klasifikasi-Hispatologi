@@ -11,14 +11,35 @@ class Inference
 {
     public function predict(UploadedFile $image, string $mode): array
     {
-        try {
-            $response = Http::connectTimeout(3)->timeout(config('inference.timeout'))
-                ->withBody($image->get(), $image->getMimeType())
-                ->post(rtrim(config('inference.url'), '/').'/predict/'.$mode);
-        } catch (ConnectionException $error) {
-            throw new RuntimeException('Layanan analisis belum siap atau waktu tunggu habis. Periksa FastAPI lalu coba lagi.', 503, $error);
+        $url = rtrim((string) config('inference.url'), '/');
+        $key = (string) config('inference.key');
+        $token = (string) config('inference.hf_token');
+        $local = preg_match('~^http://(127\.0\.0\.1|localhost):\d{1,5}$~D', $url);
+        $headers = $key === '' ? [] : ['X-Inference-Key' => $key];
+        if (! $local) {
+            // Never forward a Space token to a different host or a redirect.
+            if (! preg_match('~^https://[a-z0-9-]+\.hf\.space$~D', $url)
+                || strlen($key) < 32 || $token === '') {
+                throw new RuntimeException('Konfigurasi layanan AI belum lengkap.', 503);
+            }
+            $headers['X-HF-Authorization'] = 'Bearer '.$token;
         }
 
+        try {
+            $response = Http::withoutRedirecting()->withHeaders($headers)
+                ->connectTimeout($local ? 3 : 10)->timeout(config('inference.timeout'))
+                ->withBody($image->get(), $image->getMimeType())
+                ->post($url.'/predict/'.$mode);
+        } catch (ConnectionException $error) {
+            throw new RuntimeException('Layanan AI belum siap atau waktu tunggu habis. Coba lagi dalam satu menit.', 503, $error);
+        }
+
+        if (in_array($response->status(), [401, 403, 404], true)) {
+            throw new RuntimeException('Akses layanan AI gagal. Hubungi pengelola website.', 503);
+        }
+        if (in_array($response->status(), [429, 502, 503, 504], true)) {
+            throw new RuntimeException('Layanan AI sedang mulai atau sibuk. Coba lagi dalam satu menit.', 503);
+        }
         if (in_array($response->status(), [413, 422])) {
             throw new RuntimeException('Citra gagal dibaca. Gunakan JPEG atau PNG statis yang valid.', 422);
         }

@@ -2,11 +2,19 @@
     <x-intro title="Klasifikasi Citra" icon="scan-line" label="Analisis AI">Lihat prediksi kelas jaringan dan jelajahi area yang memengaruhi prediksi model melalui Grad-CAM.</x-intro>
     <div class="wrap content">
         <div class="grid gap-6 lg:grid-cols-2">
-            <form class="card panel" id="analysis" action="{{ route('analisis') }}" method="post" enctype="multipart/form-data">
-                @csrf
+            @php($browser = config('inference.driver') !== 'server')
+            <form class="card panel" id="analysis" @if($browser) data-model-base="{{ asset('tfjs') }}" @else action="{{ route('analisis') }}" method="post" enctype="multipart/form-data" @endif>
+                @unless($browser)
+                    @csrf
+                @endunless
                 <fieldset>
                     <h2 class="panel-title"><i data-lucide="image-up"></i>Unggah Citra</h2>
-                    <input class="hidden" type="file" id="image" name="image" accept="image/jpeg,image/png">
+                    @if ($browser)
+                        <p class="text-sm mb-4">TensorFlow.js memproses citra di browser ini. Gambar tetap di perangkat kamu.</p>
+                    @elseif (str_starts_with((string) config('inference.url'), 'https://'))
+                        <p class="text-sm mb-4">Saat kamu menekan Analisis Citra, gambar dikirim ke Hugging Face Spaces untuk diproses. Gunakan sampel uji atau citra tanpa identitas pasien.</p>
+                    @endif
+                    <input class="hidden" type="file" id="image" accept="image/jpeg,image/png">
                     <div id="drop">
                         <div id="prompt">
                             <span class="tile teal"><i data-lucide="cloud-upload"></i></span>
@@ -25,14 +33,17 @@
                     </div>
                     <p class="text-sm my-3">Atau gunakan sampel uji LC25000</p>
                     <div class="flex gap-3 mb-6">
-                    @foreach(['colonca439','colonn133','lungaca2721','lungn1922','lungscc1267'] as $sample)
-                        <button class="sample-btn" type="button" data-sample title="{{ $sample }}.jpeg"><img src="{{ asset('samples/'.$sample.'.jpeg') }}" alt="Pilih sampel {{ $sample }}"></button>
+                    @foreach($samples as $sample)
+                        <button class="sample-btn" type="button" data-sample title="{{ $sample }}.jpeg"><img src="{{ route('sampel', $sample) }}" alt="Pilih sampel {{ $sample }}"></button>
                     @endforeach
                     </div>
                     <label class="font-bold text-sm" for="model">Model klasifikasi</label>
                     <select name="model" class="mt-2 w-full" id="model">
                         @foreach($modes as $mode)<option value="{{ $mode }}">{{ $mode === 'Ensemble' ? 'Ensemble (ResNet50 + MobileNetV2)' : $mode }}</option>@endforeach
                     </select>
+                    @if ($browser)
+                        <p class="text-sm mt-2" id="model-size"></p>
+                    @endif
                     <p id="error" class="text-sm text-red-700 mt-3" role="alert" hidden></p>
                     <button type="submit" class="btn primary mt-5 w-full" disabled><i data-lucide="scan-line"></i>Analisis Citra</button>
                 </fieldset>
@@ -52,7 +63,7 @@
                         </div>
                     </div>
                     <h3>Sedang menganalisis citra...</h3>
-                    <p>Menghitung probabilitas dan peta Grad-CAM.</p>
+                    <p id="analysis-status" role="status">Menghitung probabilitas dan peta Grad-CAM.</p>
                 </div>
                 <div id="result" hidden>
                     <div class="rounded-2xl bg-teal-50 p-5">

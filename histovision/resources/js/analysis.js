@@ -1,8 +1,23 @@
 import { setupGradcam, appendGradcamPage } from './gradcam';
+import { analyze } from './browser-inference';
 
 const get = id => document.getElementById(id);
 const percent = value => (value * 100).toLocaleString('id-ID', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '%';
 const duration = ms => ms.toLocaleString('id-ID', {maximumFractionDigits: 2}) + ' ms';
+
+async function isStaticImage(file) {
+    const bytes = new DataView(await file.arrayBuffer());
+    if (bytes.byteLength < 8) return false;
+    if (file.type === 'image/jpeg') return bytes.getUint16(0) === 0xffd8 && bytes.getUint8(2) === 0xff;
+    if (bytes.getUint32(0) !== 0x89504e47 || bytes.getUint32(4) !== 0x0d0a1a0a) return false;
+    // Animated PNGs have an acTL chunk before the first IDAT.
+    for (let i = 8; i + 12 <= bytes.byteLength; i += bytes.getUint32(i) + 12) {
+        const type = bytes.getUint32(i + 4);
+        if (type === 0x6163544c) return false;
+        if (type === 0x49444154) return true;
+    }
+    return false;
+}
 
 export function setupAnalysis() {
     const gradcam = setupGradcam();
@@ -51,6 +66,9 @@ export function setupAnalysis() {
             if (version !== current) return;
             if (!['image/jpeg','image/png'].includes(candidate?.type)) return fail('Pilih satu citra JPEG atau PNG.');
             if (candidate.size > 5 * 1024 ** 2) return fail('Ukuran maksimum 5 MB.');
+            const valid = await isStaticImage(candidate);
+            if (version !== current) return;
+            if (!valid) return fail('Gunakan berkas JPEG atau PNG statis yang valid.');
             const photo = get('photo');
             preview = URL.createObjectURL(candidate);
             photo.src = preview;
@@ -76,9 +94,17 @@ export function setupAnalysis() {
     document.querySelectorAll('[data-pick]').forEach(button => button.onclick = () => fileInput.click());
     fileInput.onchange = () => { if (fileInput.files.length) selectFile(fileInput.files[0]); };
     get('remove').onclick = clear;
-    get('model').onchange = () => state('empty');
+    const model = get('model');
+    const base = form.dataset.modelBase;
+    function updateSize() {
+        if (!base) return;
+        const sizes = { ResNet50: 94, MobileNetV2: 9, Ensemble: 103 };
+        get('model-size').textContent = 'Unduhan pertama sekitar ' + sizes[model.value] + ' MB. MobileNetV2 paling ringan.';
+    }
+    updateSize();
+    model.onchange = () => { state('empty'); updateSize(); };
     document.querySelectorAll('[data-sample]').forEach(button => {
-        button.onclick = () => selectFile(fetch(button.firstElementChild.src).then(async response => {
+        button.onclick = () => selectFile(fetch(button.firstElementChild.src, {headers: {Accept: 'image/jpeg'}}).then(async response => {
             if (!response.ok) throw new Error();
             return new File([await response.blob()], button.title, {type: 'image/jpeg'});
         }));
@@ -123,12 +149,23 @@ export function setupAnalysis() {
     form.onsubmit = async event => {
         event.preventDefault();
         if (!file || fieldset.disabled) return;
-        const body = new FormData(form);
-        body.set('image', file);
+        const body = base ? null : new FormData(form);
+        body?.set('image', file);
         state('loading');
         const output = get('output');
         if (window.innerWidth < 1024 || output.getBoundingClientRect().top < 20) {
             output.scrollIntoView({block: 'start'});
+        }
+        if (base) {
+            const status = text => { get('analysis-status').textContent = text; };
+            status('Menyiapkan TensorFlow.js…');
+            try {
+                render(await analyze(get('photo'), model.value, base, status));
+            } catch (error) {
+                state('empty');
+                fail(error.message || 'Analisis di browser gagal.');
+            }
+            return;
         }
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 60000);

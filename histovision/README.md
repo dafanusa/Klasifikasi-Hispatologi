@@ -1,8 +1,27 @@
 # HistoVision AI
 
+Untuk memasang pembaruan TensorFlow.js di Hostinger, lihat [panduan hosting](../deploy/PANDUAN.md). Mode bawaan menjalankan prediksi di browser tanpa Hugging Face Spaces.
+
 Aplikasi Laravel untuk UAP Praktikum Machine Learning, Laboratorium Informatika UMM. Pengembang **Rizqullah Atsir Dafa Childyasa Nusa**.
 
-## Demo lokal
+## Demo lokal dengan TensorFlow.js
+
+Mode bawaan `INFERENCE_DRIVER=browser` memakai Web Worker dengan TensorFlow.js, WebAssembly dan cadangan CPU. Browser mengambil model saat analisis pertama. MobileNetV2 memerlukan sekitar 9 MB, ResNet50 94 MB, dan Ensemble 103 MB. Setiap model dipakai ulang selama halaman terbuka. Citra tetap di perangkat pengguna. Bobot inferensi tersedia untuk diunduh pengunjung.
+
+Jika `public/tfjs/metadata.json` dan `public/build/manifest.json` sudah tersedia, jalankan perintah berikut dari direktori induk.
+
+```powershell
+Set-Location histovision
+php artisan serve
+```
+
+Buka [Klasifikasi](http://127.0.0.1:8000/klasifikasi). Untuk instalasi baru, ikuti bagian instalasi di bawah. Setelah memasang dependensi, ekspor model dari direktori `histovision` dengan `python -m inference.export_tfjs`. Ekspor memerlukan Python dan kedua model Keras. Hasil ekspor disimpan di `public/tfjs` dan tidak masuk Git. Jalankan ulang ekspor setelah mengganti bobot.
+
+Untuk menguji build dengan Chrome, pasang Playwright di lingkungan pengujian dan jalankan `python tests/verify_browser.py` dari `histovision`. Uji ini memeriksa kelas dan skor lima sampel untuk ketiga mode, visualisasi, unggahan PNG, penolakan berkas rusak, analisis ulang, dan PDF tanpa mengirim citra ke server. Dekoder JPEG browser dan TensorFlow dapat memberikan nilai piksel berbeda, sehingga skor dan peta bisa sedikit berbeda dari notebook.
+
+## Mode FastAPI opsional
+
+Untuk mengaktifkan kembali backend Python, atur `INFERENCE_DRIVER=server` di `.env` dan jalankan `php artisan config:clear`. Mode ini mengaktifkan endpoint POST dan dukungan startup FastAPI.
 
 Dari direktori yang berisi notebook, masuk ke folder Laravel lalu jalankan Artisan. Jika terminal sudah berada di `histovision`, cukup jalankan perintah kedua.
 
@@ -16,6 +35,8 @@ Artisan menjalankan FastAPI secara otomatis. Tunggu pesan `Model siap: ResNet50,
 Tekan Ctrl+C untuk menghentikan server. Artisan memeriksa [status FastAPI](http://127.0.0.1:8001/health) sebelum menggunakan layanan yang sudah aktif. Jika layanan lama hanya menyediakan prediksi tanpa Grad-CAM, Artisan menjalankan versi baru di port lokal sementara dan mengarahkan Laravel ke sana selama sesi tersebut. Alamat layanan ditampilkan di terminal. Tunggu pesan **Grad-CAM aktif**. Perintah lama `npm.cmd start` juga memanggil Artisan.
 
 ## Grad-CAM pada hasil klasifikasi
+
+Di browser, model mengeluarkan aktivasi terakhir backbone dan probabilitas. Worker menghitung turunan softmax terhadap aktivasi menggunakan bobot Dense dan rata-rata spasial. Untuk Ensemble, kedua peta memakai kelas pemenang bersama. Skala warna mengikuti tabel jet yang diekspor bersama model.
 
 Setelah analisis, klik **Citra input**, **Peta panas**, atau **Gabungan** untuk memperbesar dan mengunduh gambar PNG. Citra input adalah gambar RGB 224 × 224 yang benar-benar diterima model. Gabungan memakai opasitas peta 40%. Centang **Sertakan citra dan Grad-CAM dalam PDF** untuk menambah halaman visualisasi. Secara bawaan PDF hanya memuat hasil numerik dan label.
 
@@ -55,10 +76,11 @@ npm.cmd run build
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m inference.export_tfjs
 php artisan serve
 ```
 
-Artisan otomatis memilih Python dari `.venv` di folder Laravel atau menggunakan `python` dari PATH. Untuk memilih interpreter lain, isi `INFERENCE_PYTHON` di `.env` dengan lokasi executable. Sesi dan cache Laravel menggunakan berkas. Tidak perlu migrasi database. Aset antarmuka, font Plus Jakarta Sans, ikon Lucide dan pustaka JavaScript disajikan lokal. Jalankan ulang `npm.cmd run build` setelah mengubah CSS, JavaScript, kelas Tailwind di Blade, atau PNG sumber.
+Dalam mode server, Artisan otomatis memilih Python dari `.venv` di folder Laravel atau menggunakan `python` dari PATH. Untuk memilih interpreter lain, isi `INFERENCE_PYTHON` di `.env` dengan lokasi executable. Sesi dan cache Laravel menggunakan berkas. Tidak perlu migrasi database. Aset antarmuka, font Plus Jakarta Sans, ikon Lucide dan pustaka JavaScript disajikan lokal. Jalankan ulang `npm.cmd run build` setelah mengubah CSS, JavaScript, kelas Tailwind di Blade, atau PNG sumber.
 
 Untuk menjalankan secara terpisah, atur `INFERENCE_AUTOSTART=false` di `.env` dan gunakan satu terminal per layanan dari direktori `histovision`.
 
@@ -75,7 +97,8 @@ Jika port berubah, sesuaikan `APP_URL` dan `INFERENCE_URL` dalam `.env` lalu jal
 ## Implementasi
 
 - `routes/web.php` menghubungkan lima halaman Blade ke `ResearchController`. `App\Services\Research` membaca ringkasan, keluaran kelas dan laporan CSV. `config/figures.php` memetakan nama berkas, kategori, judul, dan interpretasi. Build Vite menyalin PNG utuh, dengan rute Laravel sebagai cadangan.
-- `AnalysisController` menerima JPEG atau PNG statis hingga 5 MB dan 4.096 piksel per sisi, memvalidasi model lalu meneruskan isi berkas ke FastAPI. Aplikasi tidak membuat penyimpanan unggahan permanen. PHP menghapus berkas sementara. Gambar Grad-CAM dibuat dalam memori dan dikirim melalui respons privat tanpa cache. Gunakan gambar tanpa identitas pasien.
+- Mode browser menggunakan `resources/js/predict.worker.js` untuk prediksi dan Grad-CAM. Endpoint POST dinonaktifkan. Kedua mode menerima JPEG atau PNG statis hingga 5 MB dan 4.096 piksel per sisi.
+- Dalam mode server, `AnalysisController` memvalidasi model lalu meneruskan isi berkas ke FastAPI. PHP menghapus berkas sementara. Gambar Grad-CAM dibuat dalam memori dan dikirim melalui respons privat tanpa cache. Gunakan gambar tanpa identitas pasien.
 - `inference/app.py` memuat model sekali saat startup. Model yang gagal dimuat tidak dipakai. Ensemble memerlukan keduanya. Keras 3.12 dapat menolak opsi Dense kosong dari arsip Keras 3.13.2. Jalur kompatibilitas mengabaikan hanya opsi `quantization_config: null` itu di memori dan memuat bobot dari arsip yang sama.
 - Inferensi mengikuti `make_ds` pada bagian 4.4 notebook. TensorFlow mendekode RGB, melakukan resize bilinear ke 224 × 224 × 3 dan mempertahankan float32 pada skala 0–255. ResNet50 mengubah RGB menjadi BGR dan mengurangi rerata ImageNet melalui lapisan terdaftar `uap>ResNetPreprocess`. MobileNetV2 memakai Rescaling ke [−1, 1]. Tidak ada pembagian 255, augmentasi, scaler atau ekstraktor fitur tambahan.
 - Urutan label dari `class_names.json` adalah `colon_aca`, `colon_n`, `lung_aca`, `lung_n`, `lung_scc`. Prediksi memakai argmax hasil softmax tanpa ambang. Ensemble menggunakan rata-rata aritmetis kedua vektor. Waktu inferensi mengukur eksekusi model dan agregasi, di luar transfer, pemuatan dan prapemrosesan gambar.
@@ -83,6 +106,8 @@ Jika port berubah, sesuaikan `APP_URL` dan `INFERENCE_URL` dalam `.env` lalu jal
 - Sebagian berkas penelitian diabaikan Git oleh proyek induk. Jika memindahkan aplikasi, sertakan sendiri `models/`, `reports/` dan `figures/`. Dua model asli diperlukan untuk seluruh mode. Salinan enam citra uji di `public/samples/` mendukung beranda dan demo tanpa dataset lengkap.
 
 ## Verifikasi
+
+Jalankan `php artisan test` dan `python tests/verify_browser.py` untuk mode browser. Untuk menguji integrasi FastAPI, aktifkan mode server dan jalankan perintah berikut.
 
 ```powershell
 php artisan test

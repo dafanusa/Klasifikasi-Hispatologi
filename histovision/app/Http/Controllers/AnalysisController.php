@@ -13,6 +13,8 @@ class AnalysisController extends Controller
 {
     public function __invoke(Request $request, Inference $inference): JsonResponse
     {
+        abort_unless(config('inference.driver') === 'server', 404);
+
         $fields = $request->validate([
             'image' => ['bail', 'required', 'file', 'max:5120', 'mimes:jpeg,jpg,png', 'dimensions:max_width=4096,max_height=4096'],
             'model' => ['required', 'string', Rule::in(Research::MODES)],
