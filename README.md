@@ -223,6 +223,9 @@ Untuk mencocokkan hasil aplikasi dengan notebook, biarkan website berjalan dan b
 
 ---
 
+Link Website : https://histovision.arthabuanaprimacoal.com/
+---
+
 <p align="center">
   <strong>Rizqullah Atsir Dafa Childyasa Nusa</strong><br>
   UAP Praktikum Machine Learning · Laboratorium Informatika<br>
